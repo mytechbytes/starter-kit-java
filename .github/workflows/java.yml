@@ -1,0 +1,68 @@
+# The Java server's checks, as `make test`, `make e2e`, `make e2e-two` and `make e2e-captcha` run them in
+# backend-java/. The screens' own checks are in web.yml.
+name: java
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: java-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  server:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    defaults:
+      run:
+        working-directory: backend-java
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 25
+          cache: maven
+          cache-dependency-path: backend-java/pom.xml
+      # The tests start their own containers.
+      - run: mvn --batch-mode --no-transfer-progress verify
+
+  # A job of its own: what it finds can change without the code changing, and is read apart from the tests.
+  vulnerabilities:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - name: Known vulnerabilities
+        run: docker run -v "$PWD/backend-java:/src:ro" ghcr.io/google/osv-scanner:latest scan source --lockfile=/src/pom.xml
+
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    needs: [server]
+    strategy:
+      fail-fast: false
+      matrix:
+        # One server on a disk; two behind the web server with object storage; and one with a CAPTCHA set up.
+        stack: [e2e, e2e-two, e2e-captcha]
+    name: browser (${{ matrix.stack }})
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+        working-directory: frontend
+      # Secrets made for this run alone. A step of its own, as make reads .env when it starts.
+      - run: make env
+        working-directory: backend-java
+      # Runners come with Google Chrome and Docker, and are thrown away afterwards with what the tests leave behind.
+      - run: make ${{ matrix.stack }}
+        working-directory: backend-java

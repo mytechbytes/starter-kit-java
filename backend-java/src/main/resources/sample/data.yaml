@@ -1,0 +1,54 @@
+# The accounts and teams made for trying the application, by the "seed" command. They all share the
+# password given in SEED_PASSWORD, so they are never made in production.
+#
+# Each account also gets a personal team of its own. What exists already is left as it is.
+
+# One account for each built-in platform role, and further people to put in teams. role is a platform role's key.
+# The first account is the one the sample billing is recorded by.
+users:
+  - { email: superadmin@example.com, firstName: Sam, lastName: Taylor, jobTitle: Platform lead, role: super_admin }
+  - { email: admin@example.com, firstName: Priya, lastName: Menon, jobTitle: Operations, role: administrator }
+  - { email: owner@example.com, firstName: Alex, lastName: Foster, jobTitle: Product manager, role: user }
+  - { email: teamadmin@example.com, firstName: Alina, lastName: Reyes, jobTitle: Engineering lead, role: user }
+  - { email: member@example.com, firstName: Jordan, lastName: Lee, jobTitle: Developer, role: user }
+  - { email: outsider@example.com, firstName: Chris, lastName: Okafor, jobTitle: Designer, role: user }
+
+# Two teams, so that what one team's members can see of the other can be tried. members gives each one's team role key.
+teams:
+  - name: Acme
+    description: The sample team.
+    owner: owner@example.com
+    members:
+      teamadmin@example.com: team_admin
+      member@example.com: member
+  - name: Globex
+    description: A second team, apart from the first.
+    owner: outsider@example.com
+
+# For a server with billing. Amounts are in the currency's smallest unit; interval is month, year or once.
+billing:
+  plans:
+    - code: free
+      name: Free
+      description: For trying things out.
+      currency: USD
+      interval: month
+      limits: { members: 5 }
+    - code: team
+      name: Team
+      description: For a team at work.
+      priceMinor: 4900
+      currency: USD
+      interval: month
+      features: [Custom roles]
+      limits: { members: 25 }
+    - code: business
+      name: Business
+      description: Paid by the year.
+      priceMinor: 49900
+      currency: USD
+      interval: year
+      features: [Unlimited members, Priority support]
+  # A team that has never had a plan is put on one, and its invoice partly paid. Nobody is told.
+  subscription: { team: Acme, plan: team }
+  payment: { amountMinor: 2000, reference: SAMPLE-001 }

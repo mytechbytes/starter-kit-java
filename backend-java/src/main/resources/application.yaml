@@ -1,0 +1,78 @@
+# What does not change from one installation to another. What does comes from the environment, through Settings.
+spring:
+  application:
+    name: starter-kit
+  main:
+    banner-mode: "off"
+  threads:
+    virtual:
+      enabled: true
+  jpa:
+    # The migrations own the schema: Hibernate only checks that its entities match it.
+    hibernate:
+      ddl-auto: validate
+    # No query runs while an answer is written.
+    open-in-view: false
+  flyway:
+    # Applied by the "migrate" command, as the owner of the tables, never by a server as it starts.
+    enabled: false
+  datasource:
+    hikari:
+      connection-timeout: 5000
+  data:
+    redis:
+      timeout: 3s
+      connect-timeout: 3s
+      repositories:
+        enabled: false
+  servlet:
+    multipart:
+      max-file-size: 5MB
+      max-request-size: 6MB
+      # Read only once the address is known and the caller allowed.
+      resolve-lazily: true
+      # Kept in memory: a picture is small, and nothing is left on disk.
+      file-size-threshold: 6MB
+  web:
+    resources:
+      add-mappings: false
+  jackson:
+    deserialization:
+      fail-on-unknown-properties: true
+      fail-on-trailing-tokens: true
+      # A box left out is not ticked.
+      fail-on-null-for-primitives: false
+    mapper:
+      allow-coercion-of-scalars: false
+
+server:
+  shutdown: graceful
+  tomcat:
+    connection-timeout: 10s
+    # What is read of a refused upload, so that the refusal arrives.
+    max-swallow-size: 12MB
+
+logging:
+  structured:
+    format:
+      console: logstash
+
+management:
+  # Metrics only, on a port of their own that is not published (METRICS_ADDR). They are read there, never pushed
+  # anywhere.
+  otlp:
+    metrics:
+      export:
+        enabled: false
+  endpoints:
+    access:
+      default: none
+    web:
+      base-path: /
+      exposure:
+        include: prometheus
+      path-mapping:
+        prometheus: metrics
+  endpoint:
+    prometheus:
+      access: read-only

@@ -1,0 +1,4 @@
+# The image is built from these alone: nothing holding settings or secrets can reach it.
+*
+!pom.xml
+!src

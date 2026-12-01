@@ -1,0 +1,15 @@
+target/
+# Files uploaded to a server run on this machine.
+data/
+
+# Settings with secrets, and their copies. The example is kept.
+.env
+.env.local
+.env.*.local
+.env.production
+.env.*.bak
+
+# Backups made by scripts/backup.sh.
+backups/
+
+*.log

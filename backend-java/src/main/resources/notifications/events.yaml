@@ -1,0 +1,1160 @@
+# Every message the application sends: what it is called, the choices it comes under, what its wording may use, and
+# how it reads in each language unless an administrator says otherwise. The Java server reads this file.
+#
+#   variables  what the wording may use, each with an example. "App", the installation's name, is always one.
+#   keep       the variables that wording sent outside the application cannot leave out, such as the link.
+#   wording    by channel (in_app, email, sms), then language. English is the source; a text message has no subject.
+#
+# Wording holds plain text and placeholders written {{.Name}}, nothing else. Events are listed in the order screens show
+# them within their category. A new event needs a name in the program that sends it, too.
+categories:
+  - key: security
+    label: Security alerts
+    description: Sign-ins from a new device and changes to how you sign in.
+  - key: team
+    label: Teams
+    description: Invitations, and changes to your place in a team.
+  - key: administration
+    label: Administration
+    description: What the platform's administrators change about your teams.
+events:
+  - event: account.welcome
+    category: account
+    name: Welcome to a new account
+    variables:
+      Name: Sam Taylor
+    wording:
+      in_app:
+        en:
+          subject: Welcome to {{.App}}
+          body: Your account is ready. Complete your profile when you have a moment.
+        hi:
+          subject: '{{.App}} में आपका स्वागत है'
+          body: आपका खाता तैयार है। समय मिलने पर अपनी प्रोफ़ाइल पूरी करें।
+  - event: auth.verify_registration
+    category: account
+    name: Confirm a new account
+    variables:
+      Link: https://app.example.com/verify-email#token=example
+      Name: Sam Taylor
+    keep: [Link]
+    wording:
+      email:
+        en:
+          subject: Confirm your email for {{.App}}
+          body: |-
+            Hello {{.Name}},
+
+            Confirm your email address to finish creating your account:
+
+            {{.Link}}
+
+            You will be asked for the password you chose. The link works once, for 24 hours.
+
+            If you did not create an account, ignore this message. Nothing happens without the password.
+        hi:
+          subject: '{{.App}} के लिए अपने ईमेल की पुष्टि करें'
+          body: |-
+            नमस्ते {{.Name}},
+
+            अपना खाता पूरा बनाने के लिए अपने ईमेल पते की पुष्टि करें:
+
+            {{.Link}}
+
+            आपसे आपका चुना हुआ पासवर्ड पूछा जाएगा। लिंक 24 घंटे तक, एक बार काम करता है।
+
+            अगर आपने खाता नहीं बनाया, तो इस संदेश को अनदेखा करें। पासवर्ड के बिना कुछ नहीं होता।
+  - event: auth.confirm_email
+    category: account
+    name: Confirm an email address
+    variables:
+      Link: https://app.example.com/verify-email#token=example
+      Name: Sam Taylor
+    keep: [Link]
+    wording:
+      email:
+        en:
+          subject: Confirm your email for {{.App}}
+          body: |-
+            Hello {{.Name}},
+
+            Confirm that this address is yours. Sign in first, then open:
+
+            {{.Link}}
+
+            The link works once, for 24 hours. If you did not expect it, ignore this message.
+        hi:
+          subject: '{{.App}} के लिए अपने ईमेल की पुष्टि करें'
+          body: |-
+            नमस्ते {{.Name}},
+
+            पुष्टि करें कि यह पता आपका है। पहले साइन इन करें, फिर यह खोलें:
+
+            {{.Link}}
+
+            लिंक 24 घंटे तक, एक बार काम करता है। अगर आपको इसकी अपेक्षा नहीं थी, तो इस संदेश को अनदेखा करें।
+  - event: auth.reset_password
+    category: account
+    name: Reset a password
+    variables:
+      Link: https://app.example.com/reset-password#token=example
+      Name: Sam Taylor
+    keep: [Link]
+    wording:
+      email:
+        en:
+          subject: Choose a new password for {{.App}}
+          body: |-
+            Hello {{.Name}},
+
+            Choose a new password here:
+
+            {{.Link}}
+
+            The link works once, for an hour. If you did not ask for it, ignore this message: your password is unchanged.
+        hi:
+          subject: '{{.App}} के लिए नया पासवर्ड चुनें'
+          body: |-
+            नमस्ते {{.Name}},
+
+            यहाँ नया पासवर्ड चुनें:
+
+            {{.Link}}
+
+            लिंक एक घंटे तक, एक बार काम करता है। अगर आपने इसे नहीं माँगा, तो इस संदेश को अनदेखा करें: आपका पासवर्ड वही है।
+  - event: auth.account_exists
+    category: account
+    name: Registration with an address that has an account
+    variables:
+      Reset: https://app.example.com/forgot-password
+      SignIn: https://app.example.com/sign-in
+    wording:
+      email:
+        en:
+          subject: You already have an account at {{.App}}
+          body: |-
+            Hello,
+
+            Someone, perhaps you, tried to create an account with this email address. There is one already.
+
+            Sign in: {{.SignIn}}
+            Forgot your password? {{.Reset}}
+
+            If this was not you, there is nothing you need to do.
+        hi:
+          subject: '{{.App}} में आपका खाता पहले से है'
+          body: |-
+            नमस्ते,
+
+            किसी ने, शायद आपने, इस ईमेल पते से खाता बनाने की कोशिश की। खाता पहले से मौजूद है।
+
+            साइन इन करें: {{.SignIn}}
+            पासवर्ड भूल गए? {{.Reset}}
+
+            अगर यह आप नहीं थे, तो आपको कुछ करने की ज़रूरत नहीं।
+  - event: account.invitation
+    category: account
+    name: Invitation to the application
+    variables:
+      Days: "7"
+      Inviter: Priya Menon
+      Link: https://app.example.com/accept-invitation#token=example
+      Name: Sam Taylor
+      Role: User
+    keep: [Link]
+    wording:
+      email:
+        en:
+          subject: '{{.Inviter}} invited you to {{.App}}'
+          body: |-
+            Hello {{.Name}},
+
+            {{.Inviter}} made an account for you at {{.App}}, as {{.Role}}.
+
+            Choose your password here:
+
+            {{.Link}}
+
+            The link works once, for {{.Days}} days. If you did not expect it, ignore this message.
+        hi:
+          subject: '{{.Inviter}} ने आपको {{.App}} में आमंत्रित किया'
+          body: |-
+            नमस्ते {{.Name}},
+
+            {{.Inviter}} ने {{.App}} पर आपके लिए खाता बनाया है, भूमिका: {{.Role}}।
+
+            यहाँ अपना पासवर्ड चुनें:
+
+            {{.Link}}
+
+            लिंक {{.Days}} दिन तक, एक बार काम करता है। अगर आपको इसकी अपेक्षा नहीं थी, तो इस संदेश को अनदेखा करें।
+  - event: auth.sign_in_code
+    category: account
+    name: Code for a mobile number
+    variables:
+      Code: "123456"
+      Minutes: "5"
+    keep: [Code]
+    wording:
+      sms:
+        en:
+          body: '{{.Code}} is your {{.App}} code. It works for {{.Minutes}} minutes. Do not share it.'
+        hi:
+          body: '{{.Code}} आपका {{.App}} कोड है। यह {{.Minutes}} मिनट तक चलता है। इसे किसी को न बताएँ।'
+  - event: security.support_viewed
+    category: security
+    name: Account viewed by an administrator
+    variables:
+      Name: Sam Taylor
+      Reason: Helping with an invoice
+      Reset: https://app.example.com/forgot-password
+      Viewer: Sam Taylor
+    wording:
+      in_app:
+        en:
+          subject: '{{.Viewer}} viewed your account'
+          body: '{{.Viewer}} could see your account for up to 30 minutes, and could change nothing. Reason: {{.Reason}}'
+        hi:
+          subject: '{{.Viewer}} ने आपका खाता देखा'
+          body: '{{.Viewer}} 30 मिनट तक आपका खाता देख सकते थे, और कुछ बदल नहीं सकते थे। कारण: {{.Reason}}'
+      email:
+        en:
+          subject: An administrator viewed your {{.App}} account
+          body: |-
+            Hello {{.Name}},
+
+            {{.Viewer}} began viewing your account to help. For up to 30 minutes they can see what you see, and change nothing.
+
+            Reason: {{.Reason}}
+
+            If you did not expect this, contact your administrator.
+        hi:
+          subject: एक व्यवस्थापक ने आपका {{.App}} खाता देखा
+          body: |-
+            नमस्ते {{.Name}},
+
+            {{.Viewer}} ने मदद के लिए आपका खाता देखना शुरू किया। 30 मिनट तक वे वही देख सकते हैं जो आप देखते हैं, और कुछ बदल नहीं सकते।
+
+            कारण: {{.Reason}}
+
+            अगर आपको इसकी उम्मीद नहीं थी, तो अपने व्यवस्थापक से संपर्क करें।
+  - event: auth.password_changed
+    category: security
+    name: Password changed
+    variables:
+      Devices: your other devices were
+      Name: Sam Taylor
+      Reset: https://app.example.com/forgot-password
+    wording:
+      in_app:
+        en:
+          subject: Your password was changed
+          body: Your password was changed and {{.Devices}} signed out.
+        hi:
+          subject: आपका पासवर्ड बदल गया
+          body: आपका पासवर्ड बदल गया और {{.Devices}} साइन आउट कर दिए गए।
+      email:
+        en:
+          subject: Your {{.App}} password was changed
+          body: |-
+            Hello {{.Name}},
+
+            Your password was changed and {{.Devices}} signed out.
+
+            If you did not do this, choose a new password now: {{.Reset}}
+        hi:
+          subject: आपका {{.App}} पासवर्ड बदल गया
+          body: |-
+            नमस्ते {{.Name}},
+
+            आपका पासवर्ड बदल गया और {{.Devices}} साइन आउट कर दिए गए।
+
+            अगर यह आपने नहीं किया, तो अभी नया पासवर्ड चुनें: {{.Reset}}
+      sms:
+        en:
+          body: Your {{.App}} password was changed. If this was not you, reset it now.
+        hi:
+          body: आपका {{.App}} पासवर्ड बदल गया। यह आप नहीं थे तो अभी रीसेट करें।
+  - event: auth.identity_connected
+    category: security
+    name: Sign-in provider connected
+    variables:
+      Name: Sam Taylor
+      Provider: Google
+      Reset: https://app.example.com/forgot-password
+    wording:
+      in_app:
+        en:
+          subject: '{{.Provider}} was connected'
+          body: You can now sign in to your account with {{.Provider}}.
+        hi:
+          subject: '{{.Provider}} जोड़ा गया'
+          body: अब आप {{.Provider}} से अपने खाते में साइन इन कर सकते हैं।
+      email:
+        en:
+          subject: '{{.Provider}} was connected to your {{.App}} account'
+          body: |-
+            Hello {{.Name}},
+
+            You can now sign in to your account with {{.Provider}}.
+
+            If you did not do this, choose a new password now and tell your administrator: {{.Reset}}
+        hi:
+          subject: '{{.Provider}} आपके {{.App}} खाते से जोड़ा गया'
+          body: |-
+            नमस्ते {{.Name}},
+
+            अब आप {{.Provider}} से अपने खाते में साइन इन कर सकते हैं।
+
+            अगर यह आपने नहीं किया, तो अभी नया पासवर्ड चुनें और अपने व्यवस्थापक को बताएँ: {{.Reset}}
+  - event: auth.identity_removed
+    category: security
+    name: Sign-in provider disconnected
+    variables:
+      Name: Sam Taylor
+      Provider: Google
+      Reset: https://app.example.com/forgot-password
+    wording:
+      in_app:
+        en:
+          subject: '{{.Provider}} was disconnected'
+          body: You can no longer sign in to your account with {{.Provider}}.
+        hi:
+          subject: '{{.Provider}} हटाया गया'
+          body: अब आप {{.Provider}} से अपने खाते में साइन इन नहीं कर सकते।
+      email:
+        en:
+          subject: '{{.Provider}} was disconnected from your {{.App}} account'
+          body: |-
+            Hello {{.Name}},
+
+            You can no longer sign in to your account with {{.Provider}}.
+
+            If you did not do this, choose a new password now: {{.Reset}}
+        hi:
+          subject: '{{.Provider}} आपके {{.App}} खाते से हटाया गया'
+          body: |-
+            नमस्ते {{.Name}},
+
+            अब आप {{.Provider}} से अपने खाते में साइन इन नहीं कर सकते।
+
+            अगर यह आपने नहीं किया, तो अभी नया पासवर्ड चुनें: {{.Reset}}
+  - event: auth.email_changed
+    category: security
+    name: Email address changed
+    variables:
+      Name: Sam Taylor
+      New: sam@example.org
+      Reset: https://app.example.com/forgot-password
+    wording:
+      in_app:
+        en:
+          subject: Your email address was changed
+          body: Your account now uses {{.New}}.
+        hi:
+          subject: आपका ईमेल पता बदल गया
+          body: आपका खाता अब {{.New}} का उपयोग करता है।
+      email:
+        en:
+          subject: The email address of your {{.App}} account was changed
+          body: |-
+            Hello {{.Name}},
+
+            Your account now uses {{.New}}. This is the last message sent to this address.
+
+            If you did not do this, tell your administrator at once.
+        hi:
+          subject: आपके {{.App}} खाते का ईमेल पता बदल गया
+          body: |-
+            नमस्ते {{.Name}},
+
+            आपका खाता अब {{.New}} का उपयोग करता है। इस पते पर यह आख़िरी संदेश है।
+
+            अगर यह आपने नहीं किया, तो तुरंत अपने व्यवस्थापक को बताएँ।
+  - event: auth.phone_changed
+    category: security
+    name: Mobile number changed
+    variables:
+      Name: Sam Taylor
+      Number: "+919000000000"
+      Reset: https://app.example.com/forgot-password
+    wording:
+      in_app:
+        en:
+          subject: Your mobile number was changed
+          body: Your account now uses the number {{.Number}}.
+        hi:
+          subject: आपका मोबाइल नंबर बदल गया
+          body: आपका खाता अब {{.Number}} नंबर का उपयोग करता है।
+      email:
+        en:
+          subject: The mobile number of your {{.App}} account was changed
+          body: |-
+            Hello {{.Name}},
+
+            Your account now uses the number {{.Number}}.
+
+            If you did not do this, choose a new password now: {{.Reset}}
+        hi:
+          subject: आपके {{.App}} खाते का मोबाइल नंबर बदल गया
+          body: |-
+            नमस्ते {{.Name}},
+
+            आपका खाता अब {{.Number}} नंबर का उपयोग करता है।
+
+            अगर यह आपने नहीं किया, तो अभी नया पासवर्ड चुनें: {{.Reset}}
+  - event: auth.phone_removed
+    category: security
+    name: Mobile number removed
+    variables:
+      Name: Sam Taylor
+      Reset: https://app.example.com/forgot-password
+    wording:
+      in_app:
+        en:
+          subject: Your mobile number was removed
+          body: Your account no longer signs in with a mobile number.
+        hi:
+          subject: आपका मोबाइल नंबर हटा दिया गया
+          body: आपका खाता अब मोबाइल नंबर से साइन इन नहीं करता।
+      email:
+        en:
+          subject: The mobile number was removed from your {{.App}} account
+          body: |-
+            Hello {{.Name}},
+
+            Your account no longer signs in with a mobile number.
+
+            If you did not do this, choose a new password now: {{.Reset}}
+        hi:
+          subject: आपके {{.App}} खाते से मोबाइल नंबर हटाया गया
+          body: |-
+            नमस्ते {{.Name}},
+
+            आपका खाता अब मोबाइल नंबर से साइन इन नहीं करता।
+
+            अगर यह आपने नहीं किया, तो अभी नया पासवर्ड चुनें: {{.Reset}}
+  - event: auth.passkey_added
+    category: security
+    name: Passkey added
+    variables:
+      Name: Sam Taylor
+      Passkey: Work laptop
+      Reset: https://app.example.com/forgot-password
+    wording:
+      in_app:
+        en:
+          subject: A passkey was added
+          body: “{{.Passkey}}” can now sign in to your account.
+        hi:
+          subject: एक पासकी जोड़ी गई
+          body: “{{.Passkey}}” से अब आपके खाते में साइन इन किया जा सकता है।
+      email:
+        en:
+          subject: A passkey was added to your {{.App}} account
+          body: |-
+            Hello {{.Name}},
+
+            The passkey “{{.Passkey}}” can now sign in to your account.
+
+            If you did not do this, remove it and choose a new password now: {{.Reset}}
+        hi:
+          subject: आपके {{.App}} खाते में पासकी जोड़ी गई
+          body: |-
+            नमस्ते {{.Name}},
+
+            पासकी “{{.Passkey}}” से अब आपके खाते में साइन इन किया जा सकता है।
+
+            अगर यह आपने नहीं किया, तो इसे हटाएँ और अभी नया पासवर्ड चुनें: {{.Reset}}
+  - event: auth.passkey_removed
+    category: security
+    name: Passkey removed
+    variables:
+      Name: Sam Taylor
+      Passkey: Work laptop
+      Reset: https://app.example.com/forgot-password
+    wording:
+      in_app:
+        en:
+          subject: A passkey was removed
+          body: “{{.Passkey}}” can no longer sign in to your account.
+        hi:
+          subject: एक पासकी हटाई गई
+          body: “{{.Passkey}}” से अब आपके खाते में साइन इन नहीं किया जा सकता।
+      email:
+        en:
+          subject: A passkey was removed from your {{.App}} account
+          body: |-
+            Hello {{.Name}},
+
+            The passkey “{{.Passkey}}” can no longer sign in to your account.
+
+            If you did not do this, choose a new password now: {{.Reset}}
+        hi:
+          subject: आपके {{.App}} खाते से पासकी हटाई गई
+          body: |-
+            नमस्ते {{.Name}},
+
+            पासकी “{{.Passkey}}” से अब आपके खाते में साइन इन नहीं किया जा सकता।
+
+            अगर यह आपने नहीं किया, तो अभी नया पासवर्ड चुनें: {{.Reset}}
+  - event: auth.two_step_on
+    category: security
+    name: Two-step verification turned on
+    variables:
+      Name: Sam Taylor
+      Reset: https://app.example.com/forgot-password
+    wording:
+      in_app:
+        en:
+          subject: Two-step verification is on
+          body: From now on signing in asks for a code from your authenticator app.
+        hi:
+          subject: दो-चरणीय सत्यापन चालू है
+          body: अब से साइन इन करते समय आपके ऑथेंटिकेटर ऐप का कोड माँगा जाएगा।
+      email:
+        en:
+          subject: Two-step verification is on for your {{.App}} account
+          body: |-
+            Hello {{.Name}},
+
+            From now on signing in asks for a code from your authenticator app. Keep your recovery codes somewhere safe.
+
+            If you did not do this, choose a new password now and tell your administrator: {{.Reset}}
+        hi:
+          subject: आपके {{.App}} खाते पर दो-चरणीय सत्यापन चालू है
+          body: |-
+            नमस्ते {{.Name}},
+
+            अब से साइन इन करते समय आपके ऑथेंटिकेटर ऐप का कोड माँगा जाएगा। अपने रिकवरी कोड सुरक्षित रखें।
+
+            अगर यह आपने नहीं किया, तो अभी नया पासवर्ड चुनें और अपने व्यवस्थापक को बताएँ: {{.Reset}}
+  - event: auth.two_step_off
+    category: security
+    name: Two-step verification turned off
+    variables:
+      Name: Sam Taylor
+      Reset: https://app.example.com/forgot-password
+    wording:
+      in_app:
+        en:
+          subject: Two-step verification was turned off
+          body: Signing in no longer asks for a second code.
+        hi:
+          subject: दो-चरणीय सत्यापन बंद कर दिया गया
+          body: साइन इन में अब दूसरा कोड नहीं माँगा जाएगा।
+      email:
+        en:
+          subject: Two-step verification was turned off for your {{.App}} account
+          body: |-
+            Hello {{.Name}},
+
+            Signing in no longer asks for a second code.
+
+            If you did not do this, choose a new password now and turn it on again: {{.Reset}}
+        hi:
+          subject: आपके {{.App}} खाते पर दो-चरणीय सत्यापन बंद कर दिया गया
+          body: |-
+            नमस्ते {{.Name}},
+
+            साइन इन में अब दूसरा कोड नहीं माँगा जाएगा।
+
+            अगर यह आपने नहीं किया, तो अभी नया पासवर्ड चुनें और इसे फिर चालू करें: {{.Reset}}
+      sms:
+        en:
+          body: Two-step verification was turned off for your {{.App}} account. If this was not you, change your password now.
+        hi:
+          body: आपके {{.App}} खाते पर दो-चरणीय सत्यापन बंद हुआ। यह आप नहीं थे तो अभी पासवर्ड बदलें।
+  - event: security.new_sign_in
+    category: security
+    name: Sign-in from a new device
+    variables:
+      Address: 198.51.100.7
+      Device: Chrome on macOS
+      Name: Sam Taylor
+      Reset: https://app.example.com/forgot-password
+      Time: 28 Nov 2026, 09:30 UTC
+    wording:
+      in_app:
+        en:
+          subject: New sign-in to your account
+          body: '{{.Device}}, from {{.Address}}.'
+        hi:
+          subject: आपके खाते में नया साइन इन
+          body: '{{.Device}}, {{.Address}} से।'
+      email:
+        en:
+          subject: New sign-in to your {{.App}} account
+          body: |-
+            Hello {{.Name}},
+
+            Your account was signed in to with {{.Device}}, from the address {{.Address}}, on {{.Time}}.
+
+            If this was you, there is nothing to do. If not, choose a new password now: {{.Reset}}
+        hi:
+          subject: आपके {{.App}} खाते में नया साइन इन
+          body: |-
+            नमस्ते {{.Name}},
+
+            {{.Time}} को {{.Address}} पते से {{.Device}} द्वारा आपके खाते में साइन इन किया गया।
+
+            अगर यह आप थे, तो कुछ करने की ज़रूरत नहीं। अगर नहीं, तो अभी नया पासवर्ड चुनें: {{.Reset}}
+      sms:
+        en:
+          body: New sign-in to your {{.App}} account with {{.Device}}. Not you? Change your password now.
+        hi:
+          body: '{{.Device}} से आपके {{.App}} खाते में नया साइन इन। आप नहीं थे? अभी पासवर्ड बदलें।'
+  - event: security.session_reused
+    category: security
+    name: Session ended as a copy of it was used
+    variables:
+      Name: Sam Taylor
+      Reset: https://app.example.com/forgot-password
+    wording:
+      in_app:
+        en:
+          subject: A sign-in was ended for your safety
+          body: The key of one of your sign-ins was used twice, which can mean it was copied.
+        hi:
+          subject: आपकी सुरक्षा के लिए एक साइन इन खत्म किया गया
+          body: आपके एक साइन इन की कुंजी दो बार उपयोग हुई, जिसका अर्थ हो सकता है कि उसकी नकल की गई।
+      email:
+        en:
+          subject: A sign-in to your {{.App}} account was ended
+          body: |-
+            Hello {{.Name}},
+
+            One of your sign-ins was ended because its key was used twice, which can mean someone copied it.
+
+            Sign in again. If anything looks unfamiliar, choose a new password: {{.Reset}}
+        hi:
+          subject: आपके {{.App}} खाते का एक साइन इन खत्म किया गया
+          body: |-
+            नमस्ते {{.Name}},
+
+            आपका एक साइन इन खत्म किया गया क्योंकि उसकी कुंजी दो बार उपयोग हुई, जिसका अर्थ हो सकता है कि किसी ने उसकी नकल की।
+
+            दोबारा साइन इन करें। कुछ भी अनजाना लगे तो नया पासवर्ड चुनें: {{.Reset}}
+  - event: security.account_disabled
+    category: security
+    name: Account suspended or deactivated
+    variables:
+      Change: suspended
+      Name: Sam Taylor
+      Reset: https://app.example.com/forgot-password
+    wording:
+      in_app:
+        en:
+          subject: Your account was {{.Change}}
+          body: An administrator {{.Change}} your account.
+        hi:
+          subject: आपका खाता {{.Change}} किया गया
+          body: व्यवस्थापक ने आपका खाता {{.Change}} किया।
+      email:
+        en:
+          subject: Your {{.App}} account was {{.Change}}
+          body: |-
+            Hello {{.Name}},
+
+            An administrator {{.Change}} your account. You cannot sign in until it is activated again.
+
+            If you think this is a mistake, write to your administrator.
+        hi:
+          subject: आपका {{.App}} खाता {{.Change}} किया गया
+          body: |-
+            नमस्ते {{.Name}},
+
+            व्यवस्थापक ने आपका खाता {{.Change}} किया। खाता फिर सक्रिय होने तक आप साइन इन नहीं कर सकते।
+
+            अगर आपको लगता है कि यह गलती है, तो अपने व्यवस्थापक को लिखें।
+  - event: security.account_enabled
+    category: security
+    name: Account activated again
+    variables:
+      Name: Sam Taylor
+      Reset: https://app.example.com/forgot-password
+    wording:
+      in_app:
+        en:
+          subject: Your account was activated again
+          body: You can use it as before.
+        hi:
+          subject: आपका खाता फिर सक्रिय कर दिया गया
+          body: आप इसे पहले की तरह उपयोग कर सकते हैं।
+      email:
+        en:
+          subject: Your {{.App}} account is active again
+          body: |-
+            Hello {{.Name}},
+
+            An administrator activated your account again. You can sign in.
+        hi:
+          subject: आपका {{.App}} खाता फिर सक्रिय है
+          body: |-
+            नमस्ते {{.Name}},
+
+            व्यवस्थापक ने आपका खाता फिर सक्रिय कर दिया है। आप साइन इन कर सकते हैं।
+  - event: security.platform_role_changed
+    category: security
+    name: Platform role changed
+    variables:
+      Name: Sam Taylor
+      Reset: https://app.example.com/forgot-password
+      Role: Administrator
+    wording:
+      in_app:
+        en:
+          subject: Your role changed
+          body: You are now {{.Role}}.
+        hi:
+          subject: आपकी भूमिका बदल गई
+          body: अब आप {{.Role}} हैं।
+      email:
+        en:
+          subject: Your role at {{.App}} changed
+          body: |-
+            Hello {{.Name}},
+
+            An administrator changed your role to {{.Role}}.
+
+            If you did not expect this, write to your administrator.
+        hi:
+          subject: '{{.App}} पर आपकी भूमिका बदल गई'
+          body: |-
+            नमस्ते {{.Name}},
+
+            व्यवस्थापक ने आपकी भूमिका बदलकर {{.Role}} कर दी है।
+
+            अगर आपको इसकी अपेक्षा नहीं थी, तो अपने व्यवस्थापक को लिखें।
+  - event: security.platform_permissions_changed
+    category: security
+    name: What a platform role may do changed
+    variables:
+      Name: Sam Taylor
+      Reset: https://app.example.com/forgot-password
+      Role: Manager
+    wording:
+      in_app:
+        en:
+          subject: What {{.Role}} may do changed
+          body: An administrator edited your role.
+        hi:
+          subject: '{{.Role}} की अनुमतियाँ बदल गईं'
+          body: व्यवस्थापक ने आपकी भूमिका बदली है।
+  - event: security.two_step_removed
+    category: security
+    name: An administrator turned off two-step verification
+    variables:
+      Name: Sam Taylor
+      Reset: https://app.example.com/forgot-password
+    wording:
+      in_app:
+        en:
+          subject: Two-step verification was turned off
+          body: An administrator turned it off and signed you out. Turn it on again under Security.
+        hi:
+          subject: दो-चरणीय सत्यापन बंद कर दिया गया
+          body: व्यवस्थापक ने इसे बंद करके आपको साइन आउट कर दिया। सुरक्षा में इसे फिर चालू करें।
+      email:
+        en:
+          subject: Two-step verification was turned off for your {{.App}} account
+          body: |-
+            Hello {{.Name}},
+
+            An administrator turned off two-step verification for your account and signed you out everywhere. Sign in and turn it on again.
+
+            If you did not ask for this, choose a new password now and tell your administrator: {{.Reset}}
+        hi:
+          subject: आपके {{.App}} खाते का दो-चरणीय सत्यापन बंद कर दिया गया
+          body: |-
+            नमस्ते {{.Name}},
+
+            व्यवस्थापक ने आपके खाते का दो-चरणीय सत्यापन बंद करके आपको हर जगह से साइन आउट कर दिया। साइन इन करके इसे फिर चालू करें।
+
+            अगर आपने यह नहीं कहा था, तो अभी नया पासवर्ड चुनें और अपने व्यवस्थापक को बताएँ: {{.Reset}}
+  - event: security.recovery_started
+    category: security
+    name: An administrator started recovering an account
+    variables:
+      Name: Sam Taylor
+      New: sam@example.org
+      Reset: https://app.example.com/forgot-password
+    wording:
+      in_app:
+        en:
+          subject: Your account is being recovered
+          body: An administrator sent a link to {{.New}} to move your account there.
+        hi:
+          subject: आपका खाता वापस दिलाया जा रहा है
+          body: आपका खाता {{.New}} पर ले जाने के लिए व्यवस्थापक ने वहाँ एक लिंक भेजा है।
+      email:
+        en:
+          subject: Your {{.App}} account is being moved to another address
+          body: |-
+            Hello {{.Name}},
+
+            An administrator sent a link to {{.New}}. Whoever follows it moves your account to that address and chooses a new password.
+
+            If you did not ask for this, sign in now, which cancels the link, and tell your administrator.
+        hi:
+          subject: आपका {{.App}} खाता दूसरे पते पर ले जाया जा रहा है
+          body: |-
+            नमस्ते {{.Name}},
+
+            व्यवस्थापक ने {{.New}} पर एक लिंक भेजा है। उसे खोलने वाला आपका खाता उस पते पर ले जाएगा और नया पासवर्ड चुनेगा।
+
+            अगर आपने यह नहीं कहा था, तो अभी साइन इन करें, जिससे लिंक रद्द हो जाएगा, और अपने व्यवस्थापक को बताएँ।
+  - event: account.recovery
+    category: account
+    name: Get back into an account
+    variables:
+      Link: https://app.example.com/verify-email#token=example
+      Name: Sam Taylor
+    keep: [Link]
+    wording:
+      email:
+        en:
+          subject: Get back into your {{.App}} account
+          body: |-
+            Hello {{.Name}},
+
+            An administrator is helping you get back into your account. Open this link to use this address from now on and choose a new password:
+
+            {{.Link}}
+
+            The link works once, for 24 hours. If you did not ask for it, do nothing.
+        hi:
+          subject: अपने {{.App}} खाते में वापस आएँ
+          body: |-
+            नमस्ते {{.Name}},
+
+            व्यवस्थापक आपको आपके खाते में वापस आने में मदद कर रहे हैं। अब से यह पता उपयोग करने और नया पासवर्ड चुनने के लिए यह लिंक खोलें:
+
+            {{.Link}}
+
+            लिंक 24 घंटे तक, एक बार काम करता है। अगर आपने यह नहीं माँगा था, तो कुछ न करें।
+  - event: admin.team_changed
+    category: administration
+    name: An administrator changed your team
+    variables:
+      Change: was archived
+      Link: https://app.example.com/teams/acme
+      Name: Sam Taylor
+      Team: Acme
+    wording:
+      in_app:
+        en:
+          subject: An administrator changed {{.Team}}
+          body: The team {{.Change}}.
+        hi:
+          subject: व्यवस्थापक ने {{.Team}} को बदला
+          body: टीम {{.Change}}।
+      email:
+        en:
+          subject: An administrator changed {{.Team}}
+          body: |-
+            Hello {{.Name}},
+
+            An administrator of {{.App}} changed the team {{.Team}}: it {{.Change}}.
+        hi:
+          subject: व्यवस्थापक ने {{.Team}} को बदला
+          body: |-
+            नमस्ते {{.Name}},
+
+            {{.App}} के व्यवस्थापक ने टीम {{.Team}} को बदला: यह {{.Change}}।
+  - event: team.invitation
+    category: account
+    name: Invitation to a team, by email
+    variables:
+      Days: "7"
+      Inviter: Sam Taylor
+      Link: https://app.example.com/team-invitation#token=example
+      Role: Member
+      Team: Acme
+    keep: [Link]
+    wording:
+      email:
+        en:
+          subject: '{{.Inviter}} invited you to {{.Team}} on {{.App}}'
+          body: |-
+            Hello,
+
+            {{.Inviter}} invites you to join the team {{.Team}} as {{.Role}}.
+
+            Accept or decline here:
+
+            {{.Link}}
+
+            The invitation works once, for {{.Days}} days. If you did not expect it, ignore this message.
+        hi:
+          subject: '{{.Inviter}} ने आपको {{.App}} पर {{.Team}} में आमंत्रित किया'
+          body: |-
+            नमस्ते,
+
+            {{.Inviter}} आपको टीम {{.Team}} में {{.Role}} के रूप में शामिल होने के लिए आमंत्रित करते हैं।
+
+            यहाँ स्वीकार या अस्वीकार करें:
+
+            {{.Link}}
+
+            आमंत्रण {{.Days}} दिन तक, एक बार काम करता है। अगर आपको इसकी अपेक्षा नहीं थी, तो इस संदेश को अनदेखा करें।
+  - event: team.invitation_received
+    category: team
+    name: Invitation to a team, for someone with an account
+    variables:
+      Inviter: Alex Foster
+      Name: Sam Taylor
+      Role: Member
+      Team: Acme
+    wording:
+      in_app:
+        en:
+          subject: '{{.Inviter}} invited you to {{.Team}}'
+          body: As {{.Role}}. Accept or decline it under your teams.
+        hi:
+          subject: '{{.Inviter}} ने आपको {{.Team}} में आमंत्रित किया'
+          body: '{{.Role}} के रूप में। अपनी टीमों में इसे स्वीकार या अस्वीकार करें।'
+  - event: team.invitation_accepted
+    category: team
+    name: Your invitation was accepted
+    variables:
+      Link: https://app.example.com/teams/acme
+      Member: Nia Park
+      Name: Sam Taylor
+      Team: Acme
+    wording:
+      in_app:
+        en:
+          subject: '{{.Member}} joined {{.Team}}'
+          body: They accepted your invitation.
+        hi:
+          subject: '{{.Member}} {{.Team}} में शामिल हुए'
+          body: उन्होंने आपका आमंत्रण स्वीकार किया।
+      email:
+        en:
+          subject: '{{.Member}} joined {{.Team}}'
+          body: |-
+            Hello {{.Name}},
+
+            {{.Member}} accepted your invitation and is now in {{.Team}}:
+
+            {{.Link}}
+        hi:
+          subject: '{{.Member}} {{.Team}} में शामिल हुए'
+          body: |-
+            नमस्ते {{.Name}},
+
+            {{.Member}} ने आपका आमंत्रण स्वीकार किया और अब {{.Team}} में हैं:
+
+            {{.Link}}
+  - event: team.member_added
+    category: team
+    name: Added to a team
+    variables:
+      Link: https://app.example.com/teams/acme
+      Name: Sam Taylor
+      Role: Member
+      Team: Acme
+    wording:
+      in_app:
+        en:
+          subject: You were added to {{.Team}}
+          body: As {{.Role}}.
+        hi:
+          subject: आपको {{.Team}} में जोड़ा गया
+          body: '{{.Role}} के रूप में।'
+      email:
+        en:
+          subject: You were added to {{.Team}} on {{.App}}
+          body: |-
+            Hello {{.Name}},
+
+            You are now in the team {{.Team}} as {{.Role}}:
+
+            {{.Link}}
+
+            You can leave the team from its page.
+        hi:
+          subject: आपको {{.App}} पर {{.Team}} में जोड़ा गया
+          body: |-
+            नमस्ते {{.Name}},
+
+            अब आप टीम {{.Team}} में {{.Role}} के रूप में हैं:
+
+            {{.Link}}
+
+            आप टीम के पृष्ठ से इसे छोड़ सकते हैं।
+      sms:
+        en:
+          body: You were added to the team {{.Team}} on {{.App}} as {{.Role}}.
+        hi:
+          body: आपको {{.App}} पर टीम {{.Team}} में {{.Role}} के रूप में जोड़ा गया।
+  - event: team.member_removed
+    category: team
+    name: Removed from a team
+    variables:
+      Link: https://app.example.com/teams/acme
+      Name: Sam Taylor
+      Team: Acme
+    wording:
+      in_app:
+        en:
+          subject: You were removed from {{.Team}}
+          body: Your account is unchanged.
+        hi:
+          subject: आपको {{.Team}} से हटाया गया
+          body: आपका खाता नहीं बदला।
+      email:
+        en:
+          subject: You were removed from {{.Team}} on {{.App}}
+          body: |-
+            Hello {{.Name}},
+
+            You are no longer in the team {{.Team}}. Your account is unchanged.
+        hi:
+          subject: आपको {{.App}} पर {{.Team}} से हटाया गया
+          body: |-
+            नमस्ते {{.Name}},
+
+            अब आप टीम {{.Team}} में नहीं हैं। आपका खाता नहीं बदला।
+  - event: team.member_suspended
+    category: team
+    name: Suspended from a team
+    variables:
+      Link: https://app.example.com/teams/acme
+      Name: Sam Taylor
+      Team: Acme
+    wording:
+      in_app:
+        en:
+          subject: You were suspended from {{.Team}}
+          body: You cannot use the team until someone who manages it lets you back.
+        hi:
+          subject: आपको {{.Team}} से निलंबित किया गया
+          body: टीम का प्रबंधन करने वाले के वापस लेने तक आप टीम का उपयोग नहीं कर सकते।
+      email:
+        en:
+          subject: Your access to {{.Team}} is suspended
+          body: |-
+            Hello {{.Name}},
+
+            You cannot use the team {{.Team}} until someone who manages it lets you back. Your account is unchanged.
+        hi:
+          subject: '{{.Team}} तक आपकी पहुँच निलंबित है'
+          body: |-
+            नमस्ते {{.Name}},
+
+            टीम का प्रबंधन करने वाले के वापस लेने तक आप टीम {{.Team}} का उपयोग नहीं कर सकते। आपका खाता नहीं बदला।
+  - event: team.member_reactivated
+    category: team
+    name: Let back into a team
+    variables:
+      Link: https://app.example.com/teams/acme
+      Name: Sam Taylor
+      Team: Acme
+    wording:
+      in_app:
+        en:
+          subject: Your access to {{.Team}} is back
+          body: You can use the team again.
+        hi:
+          subject: '{{.Team}} तक आपकी पहुँच लौट आई'
+          body: आप टीम का फिर उपयोग कर सकते हैं।
+      email:
+        en:
+          subject: Your access to {{.Team}} is back
+          body: |-
+            Hello {{.Name}},
+
+            You can use the team {{.Team}} again:
+
+            {{.Link}}
+        hi:
+          subject: '{{.Team}} तक आपकी पहुँच लौट आई'
+          body: |-
+            नमस्ते {{.Name}},
+
+            आप टीम {{.Team}} का फिर उपयोग कर सकते हैं:
+
+            {{.Link}}
+  - event: team.role_changed
+    category: team
+    name: Role in a team changed
+    variables:
+      Link: https://app.example.com/teams/acme
+      Name: Sam Taylor
+      Role: Team Admin
+      Team: Acme
+    wording:
+      in_app:
+        en:
+          subject: Your role in {{.Team}} changed
+          body: You are now {{.Role}}.
+        hi:
+          subject: '{{.Team}} में आपकी भूमिका बदल गई'
+          body: अब आप {{.Role}} हैं।
+      email:
+        en:
+          subject: Your role in {{.Team}} changed
+          body: |-
+            Hello {{.Name}},
+
+            Your role in the team {{.Team}} is now {{.Role}}:
+
+            {{.Link}}
+        hi:
+          subject: '{{.Team}} में आपकी भूमिका बदल गई'
+          body: |-
+            नमस्ते {{.Name}},
+
+            टीम {{.Team}} में आपकी भूमिका अब {{.Role}} है:
+
+            {{.Link}}
+  - event: team.permissions_changed
+    category: team
+    name: What a role may do changed
+    variables:
+      Link: https://app.example.com/teams/acme
+      Name: Sam Taylor
+      Role: Reviewer
+      Team: Acme
+    wording:
+      in_app:
+        en:
+          subject: What {{.Role}} may do changed
+          body: Your role in {{.Team}} was edited.
+        hi:
+          subject: '{{.Role}} की अनुमतियाँ बदल गईं'
+          body: '{{.Team}} में आपकी भूमिका बदली गई।'
+  - event: team.ownership
+    category: team
+    name: A team was handed to you
+    variables:
+      Link: https://app.example.com/teams/acme
+      Name: Sam Taylor
+      Team: Acme
+    wording:
+      in_app:
+        en:
+          subject: '{{.Team}} is now yours'
+          body: You are its owner.
+        hi:
+          subject: '{{.Team}} अब आपकी है'
+          body: आप इसके मालिक हैं।
+      email:
+        en:
+          subject: '{{.Team}} is now yours'
+          body: |-
+            Hello {{.Name}},
+
+            You are now the owner of the team {{.Team}}:
+
+            {{.Link}}
+        hi:
+          subject: '{{.Team}} अब आपकी है'
+          body: |-
+            नमस्ते {{.Name}},
+
+            अब आप टीम {{.Team}} के मालिक हैं:
+
+            {{.Link}}
