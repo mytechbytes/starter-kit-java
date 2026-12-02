@@ -66,3 +66,11 @@ jobs:
       # Runners come with Google Chrome and Docker, and are thrown away afterwards with what the tests leave behind.
       - run: make ${{ matrix.stack }}
         working-directory: backend-java
+      # What a failed test left: a screenshot, a trace and a description of the page. Kept for a week.
+      - if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: test-results-${{ matrix.stack }}
+          path: frontend/test-results
+          retention-days: 7
+          if-no-files-found: ignore
